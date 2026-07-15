@@ -9,7 +9,7 @@ app.use(express.json());
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: "TaskForge API is running"
+    message: "TaskForge server is running"
   });
 });
 
