@@ -1,6 +1,9 @@
 import dotenv from "dotenv";
 import { Worker } from "bullmq";
+
 import redisConnection from "../config/redis.js";
+import connectDB from "../config/db.js";
+import Job from "../models/Job.js";
 
 dotenv.config();
 
@@ -10,44 +13,138 @@ const sleep = (seconds) => {
   });
 };
 
-const worker = new Worker(
-  "taskforge-jobs",
+const startWorker = async () => {
+  try {
+    await connectDB();
 
-  async (job) => {
-    console.log(`\nStarted Job ${job.id}`);
-    console.log("Job Data:", job.data);
+    const worker = new Worker(
+      "taskforge-jobs",
 
-    const duration = job.data.duration || 5;
+      async (job) => {
+        console.log(`\nStarted Job ${job.id}`);
 
-    for (let i = 1; i <= duration; i++) {
-      await sleep(1);
+        const {
+          mongoJobId,
+          taskName,
+          duration = 5,
+          shouldFail = false,
+        } = job.data;
 
-      const progress = Math.round((i / duration) * 100);
+        // Job is now active
+        await Job.findByIdAndUpdate(
+          mongoJobId,
+          {
+            status: "active",
+            startedAt: new Date(),
+          }
+        );
 
-      await job.updateProgress(progress);
+        if (shouldFail) {
+          throw new Error(
+            "Intentional job failure"
+          );
+        }
 
-      console.log(`Job ${job.id}: ${progress}% completed`);
-    }
+        for (let i = 1; i <= duration; i++) {
+          await sleep(1);
 
-    return {
-      success: true,
-      message: `${job.data.taskName} completed successfully`,
-    };
-  },
+          const progress = Math.round(
+            (i / duration) * 100
+          );
 
-  {
-    connection: redisConnection,
+          // Update BullMQ progress
+          await job.updateProgress(progress);
+
+          // Update MongoDB progress
+          await Job.findByIdAndUpdate(
+            mongoJobId,
+            {
+              progress,
+            }
+          );
+
+          console.log(
+            `Job ${job.id}: ${progress}% completed`
+          );
+        }
+
+        return {
+          success: true,
+          message:
+            `${taskName} completed successfully`,
+        };
+      },
+
+      {
+        connection: redisConnection,
+      }
+    );
+
+    worker.on(
+      "completed",
+      async (job, result) => {
+        try {
+          await Job.findByIdAndUpdate(
+            job.data.mongoJobId,
+            {
+              status: "completed",
+              progress: 100,
+              result,
+              completedAt: new Date(),
+            }
+          );
+
+          console.log(
+            `Job ${job.id} completed`
+          );
+        } catch (error) {
+          console.error(
+            "Failed to update completed job:",
+            error.message
+          );
+        }
+      }
+    );
+
+    worker.on(
+      "failed",
+      async (job, error) => {
+        try {
+          if (job?.data?.mongoJobId) {
+            await Job.findByIdAndUpdate(
+              job.data.mongoJobId,
+              {
+                status: "failed",
+                failedReason: error.message,
+                failedAt: new Date(),
+              }
+            );
+          }
+
+          console.error(
+            `Job ${job?.id} failed:`,
+            error.message
+          );
+        } catch (dbError) {
+          console.error(
+            "Failed to update failed job:",
+            dbError.message
+          );
+        }
+      }
+    );
+
+    console.log(
+      "TaskForge Worker started..."
+    );
+  } catch (error) {
+    console.error(
+      "Worker failed to start:",
+      error.message
+    );
+
+    process.exit(1);
   }
-);
+};
 
-worker.on("completed", (job, result) => {
-  console.log(`Job ${job.id} completed`);
-  console.log("Result:", result);
-});
-
-worker.on("failed", (job, error) => {
-  console.error(`Job ${job?.id} failed`);
-  console.error(error.message);
-});
-
-console.log("TaskForge Worker started...");
+startWorker();
