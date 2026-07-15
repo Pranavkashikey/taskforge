@@ -1,0 +1,97 @@
+# =========================
+# Dependencies
+# =========================
+node_modules/
+
+# =========================
+# Environment Variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# Runtime / Process Files
+# =========================
+pids/
+*.pid
+*.pid.lock
+*.seed
+
+# =========================
+# Build / Distribution
+# =========================
+dist/
+build/
+out/
+
+# =========================
+# Coverage
+# =========================
+coverage/
+.nyc_output/
+
+# =========================
+# Temporary Files
+# Useful for job processing / code execution
+# =========================
+tmp/
+temp/
+.tmp/
+*.tmp
+
+# =========================
+# Redis Local Data
+# =========================
+dump.rdb
+appendonly.aof
+appendonlydir/
+
+# =========================
+# Docker / Local Volumes
+# =========================
+redis-data/
+docker-data/
+volumes/
+
+# =========================
+# IDE / Editor
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========================
+# Operating System
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# Node.js Cache
+# =========================
+.cache/
+.npm/
+.eslintcache
+
+# =========================
+# TypeScript (if added later)
+# =========================
+*.tsbuildinfo
+
+# =========================
+# Testing
+# =========================
+jest-cache/
