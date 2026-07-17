@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "worker": "node src/workers/jobWorker.js"
+    "worker": "node src/workers/jobWorker.js",
+    "worker:1": "cross-env WORKER_NAME=worker-1 node src/workers/jobWorker.js",
+    "worker:2": "cross-env WORKER_NAME=worker-2 node src/workers/jobWorker.js",
+    "worker:3": "cross-env WORKER_NAME=worker-3 node src/workers/jobWorker.js"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +18,7 @@
   "dependencies": {
     "bullmq": "^5.80.3",
     "cors": "^2.8.6",
+    "cross-env": "^10.1.0",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "ioredis": "^5.11.1",

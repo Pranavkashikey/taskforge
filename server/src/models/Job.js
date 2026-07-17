@@ -71,6 +71,33 @@ const jobSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    workerId: {
+    type: String,
+    default: null
+    },
+    processingTime: {
+    type: Number,
+    default: 0
+    },
+    retryCount: {
+    type: Number,
+    default: 0,
+     },
+
+    maxRetries: {
+    type: Number,
+    default: 3,
+    },
+
+    logs: [
+    {
+        message: String,
+        timestamp: {
+            type: Date,
+            default: Date.now,
+        },
+    },
+   ],
   },
   {
     timestamps: true,

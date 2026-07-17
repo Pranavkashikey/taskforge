@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import jobRoutes from "./routes/JobRoutes.js";
+import deadLetterRoutes from "./routes/deadLetterRoutes.js";
 const app = express();
 
 app.use(cors());
@@ -21,5 +22,6 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/jobs", jobRoutes);
+app.use("/api/dead-letter", deadLetterRoutes);
 
 export default app;
